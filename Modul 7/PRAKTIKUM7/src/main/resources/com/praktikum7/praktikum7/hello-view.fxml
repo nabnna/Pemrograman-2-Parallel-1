@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TabPane tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.praktikum7.praktikum7.controller.MainController">
+    <tabs>
+        <!-- TAB 1: DATA PELANGGAN -->
+        <Tab text="Data Pelanggan">
+            <content>
+                <VBox spacing="15.0">
+                    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                    <GridPane hgap="15" vgap="10">
+                        <Label text="Nama" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="tfNama" prefWidth="250" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Email" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <TextField fx:id="tfEmail" prefWidth="250" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                        <Label text="Telepon" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <TextField fx:id="tfTelepon" prefWidth="250" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <HBox spacing="10">
+                        <Button text="Add" onAction="#addPelanggan" prefWidth="70"/>
+                        <Button text="Edit" onAction="#editPelanggan" prefWidth="70"/>
+                        <Button text="Delete" onAction="#deletePelanggan" prefWidth="70"/>
+                    </HBox>
+                    <TableView fx:id="tablePelanggan" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colNama" text="Nama" prefWidth="180"/>
+                            <TableColumn fx:id="colEmail" text="Email" prefWidth="200"/>
+                            <TableColumn fx:id="colTelepon" text="Telepon" prefWidth="150"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </content>
+        </Tab>
+
+        <!-- TAB 2: DATA BUKU -->
+        <Tab text="Data Buku">
+            <content>
+                <VBox spacing="15.0">
+                    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                    <GridPane hgap="15" vgap="10">
+                        <Label text="Judul" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="tfJudul" prefWidth="250" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Penulis" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <TextField fx:id="tfPenulis" prefWidth="250" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                        <Label text="Harga" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <TextField fx:id="tfHarga" prefWidth="250" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                        <Label text="Stok" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <TextField fx:id="tfStok" prefWidth="250" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <HBox spacing="10">
+                        <Button text="Add" onAction="#addBuku" prefWidth="70"/>
+                        <Button text="Edit" onAction="#editBuku" prefWidth="70"/>
+                        <Button text="Delete" onAction="#deleteBuku" prefWidth="70"/>
+                    </HBox>
+                    <TableView fx:id="tableBuku" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colJudul" text="Judul" prefWidth="180"/>
+                            <TableColumn fx:id="colPenulis" text="Penulis" prefWidth="150"/>
+                            <TableColumn fx:id="colHarga" text="Harga" prefWidth="110"/>
+                            <TableColumn fx:id="colStok" text="Stok" prefWidth="90"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </content>
+        </Tab>
+
+        <!-- TAB 3: DATA PENJUALAN -->
+        <Tab text="Data Penjualan">
+            <content>
+                <VBox spacing="15.0">
+                    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                    <GridPane hgap="15" vgap="10">
+                        <Label text="Pelanggan" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbPelanggan" prefWidth="250" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                        <Label text="Buku" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <ComboBox fx:id="cbBuku" prefWidth="250" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                        <Label text="Jumlah" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <TextField fx:id="tfJumlah" prefWidth="250" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                        <Label text="Tanggal" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <DatePicker fx:id="dpTanggal" prefWidth="250" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    </GridPane>
+                    <HBox spacing="10">
+                        <Button text="Add" onAction="#addPenjualan" prefWidth="70"/>
+                        <Button text="Edit" onAction="#editPenjualan" prefWidth="70"/>
+                        <Button text="Delete" onAction="#deletePenjualan" prefWidth="70"/>
+                    </HBox>
+                    <TableView fx:id="tablePenjualan" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colPenjPelanggan" text="Pelanggan" prefWidth="130"/>
+                            <TableColumn fx:id="colPenjBuku" text="Buku" prefWidth="150"/>
+                            <TableColumn fx:id="colPenjJumlah" text="Jumlah" prefWidth="70"/>
+                            <TableColumn fx:id="colPenjTotal" text="Total Harga" prefWidth="100"/>
+                            <TableColumn fx:id="colPenjTanggal" text="Tanggal" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </content>
+        </Tab>
+    </tabs>
+</TabPane>
