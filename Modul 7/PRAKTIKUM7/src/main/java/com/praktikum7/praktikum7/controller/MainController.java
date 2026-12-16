@@ -3,33 +3,36 @@ package com.praktikum7.praktikum7.controller;
 import com.praktikum7.praktikum7.model.Buku;
 import com.praktikum7.praktikum7.model.Pelanggan;
 import com.praktikum7.praktikum7.model.Penjualan;
-import com.praktikum7.praktikum7.util.DatabaseConnection;
+import com.praktikum7.praktikum7.service.BukuService;
+import com.praktikum7.praktikum7.service.PelangganService;
+import com.praktikum7.praktikum7.service.PenjualanService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
-import java.sql.*;
-import java.time.LocalDate;
+import java.sql.Date;
+import java.sql.SQLException;
 
 public class MainController {
 
-    // --- KOMPONEN PELANGGAN ---
+    private final PelangganService pelangganService = new PelangganService();
+    private final BukuService bukuService = new BukuService();
+    private final PenjualanService penjualanService = new PenjualanService();
+
     @FXML private TextField tfNama, tfEmail, tfTelepon;
     @FXML private TableView<Pelanggan> tablePelanggan;
     @FXML private TableColumn<Pelanggan, String> colNama, colEmail, colTelepon;
-    private ObservableList<Pelanggan> listPelanggan = FXCollections.observableArrayList();
+    private final ObservableList<Pelanggan> listPelanggan = FXCollections.observableArrayList();
 
-    // --- KOMPONEN BUKU ---
     @FXML private TextField tfJudul, tfPenulis, tfHarga, tfStok;
     @FXML private TableView<Buku> tableBuku;
     @FXML private TableColumn<Buku, String> colJudul, colPenulis;
     @FXML private TableColumn<Buku, Double> colHarga;
     @FXML private TableColumn<Buku, Integer> colStok;
-    private ObservableList<Buku> listBuku = FXCollections.observableArrayList();
+    private final ObservableList<Buku> listBuku = FXCollections.observableArrayList();
 
-    // --- KOMPONEN PENJUALAN ---
     @FXML private ComboBox<Pelanggan> cbPelanggan;
     @FXML private ComboBox<Buku> cbBuku;
     @FXML private TextField tfJumlah;
@@ -39,7 +42,7 @@ public class MainController {
     @FXML private TableColumn<Penjualan, Integer> colPenjJumlah;
     @FXML private TableColumn<Penjualan, Double> colPenjTotal;
     @FXML private TableColumn<Penjualan, Date> colPenjTanggal;
-    private ObservableList<Penjualan> listPenjualan = FXCollections.observableArrayList();
+    private final ObservableList<Penjualan> listPenjualan = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -48,7 +51,6 @@ public class MainController {
         loadBuku();
         loadPenjualan();
 
-        // Listener saat baris tabel diklik untuk mengisi form otomatis
         tablePelanggan.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 tfNama.setText(newVal.getNama());
@@ -97,20 +99,9 @@ public class MainController {
         colPenjTanggal.setCellValueFactory(new PropertyValueFactory<>("tanggal"));
     }
 
-    // ==================== CRUD PELANGGAN ====================
     private void loadPelanggan() {
-        listPelanggan.clear();
-        try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT * FROM Pelanggan")) {
-            while (rs.next()) {
-                listPelanggan.add(new Pelanggan(
-                        rs.getInt("pelanggan_id"),
-                        rs.getString("nama"),
-                        rs.getString("email"),
-                        rs.getString("telepon")
-                ));
-            }
+        try {
+            listPelanggan.setAll(pelangganService.getAllPelanggan());
             tablePelanggan.setItems(listPelanggan);
             cbPelanggan.setItems(listPelanggan);
         } catch (SQLException e) {
@@ -120,13 +111,9 @@ public class MainController {
 
     @FXML
     private void addPelanggan() {
-        String sql = "INSERT INTO Pelanggan (nama, email, telepon) VALUES (?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, tfNama.getText());
-            ps.setString(2, tfEmail.getText());
-            ps.setString(3, tfTelepon.getText());
-            ps.executeUpdate();
+        try {
+            Pelanggan p = new Pelanggan(0, tfNama.getText(), tfEmail.getText(), tfTelepon.getText());
+            pelangganService.addPelanggan(p);
             clearPelanggan();
             loadPelanggan();
         } catch (SQLException e) {
@@ -138,14 +125,11 @@ public class MainController {
     private void editPelanggan() {
         Pelanggan selected = tablePelanggan.getSelectionModel().getSelectedItem();
         if (selected == null) return;
-        String sql = "UPDATE Pelanggan SET nama=?, email=?, telepon=? WHERE pelanggan_id=?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, tfNama.getText());
-            ps.setString(2, tfEmail.getText());
-            ps.setString(3, tfTelepon.getText());
-            ps.setInt(4, selected.getPelangganId());
-            ps.executeUpdate();
+        try {
+            selected.setNama(tfNama.getText());
+            selected.setEmail(tfEmail.getText());
+            selected.setTelepon(tfTelepon.getText());
+            pelangganService.updatePelanggan(selected);
             clearPelanggan();
             loadPelanggan();
             loadPenjualan();
@@ -158,11 +142,8 @@ public class MainController {
     private void deletePelanggan() {
         Pelanggan selected = tablePelanggan.getSelectionModel().getSelectedItem();
         if (selected == null) return;
-        String sql = "DELETE FROM Pelanggan WHERE pelanggan_id=?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, selected.getPelangganId());
-            ps.executeUpdate();
+        try {
+            pelangganService.deletePelanggan(selected.getPelangganId());
             clearPelanggan();
             loadPelanggan();
             loadPenjualan();
@@ -175,21 +156,9 @@ public class MainController {
         tfNama.clear(); tfEmail.clear(); tfTelepon.clear();
     }
 
-    // ==================== CRUD BUKU ====================
     private void loadBuku() {
-        listBuku.clear();
-        try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT * FROM Buku")) {
-            while (rs.next()) {
-                listBuku.add(new Buku(
-                        rs.getInt("buku_id"),
-                        rs.getString("judul"),
-                        rs.getString("penulis"),
-                        rs.getDouble("harga"),
-                        rs.getInt("stok")
-                ));
-            }
+        try {
+            listBuku.setAll(bukuService.getAllBuku());
             tableBuku.setItems(listBuku);
             cbBuku.setItems(listBuku);
         } catch (SQLException e) {
@@ -199,14 +168,10 @@ public class MainController {
 
     @FXML
     private void addBuku() {
-        String sql = "INSERT INTO Buku (judul, penulis, harga, stok) VALUES (?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, tfJudul.getText());
-            ps.setString(2, tfPenulis.getText());
-            ps.setDouble(3, Double.parseDouble(tfHarga.getText()));
-            ps.setInt(4, Integer.parseInt(tfStok.getText()));
-            ps.executeUpdate();
+        try {
+            Buku b = new Buku(0, tfJudul.getText(), tfPenulis.getText(),
+                    Double.parseDouble(tfHarga.getText()), Integer.parseInt(tfStok.getText()));
+            bukuService.addBuku(b);
             clearBuku();
             loadBuku();
         } catch (Exception e) {
@@ -218,15 +183,12 @@ public class MainController {
     private void editBuku() {
         Buku selected = tableBuku.getSelectionModel().getSelectedItem();
         if (selected == null) return;
-        String sql = "UPDATE Buku SET judul=?, penulis=?, harga=?, stok=? WHERE buku_id=?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, tfJudul.getText());
-            ps.setString(2, tfPenulis.getText());
-            ps.setDouble(3, Double.parseDouble(tfHarga.getText()));
-            ps.setInt(4, Integer.parseInt(tfStok.getText()));
-            ps.setInt(5, selected.getBukuId());
-            ps.executeUpdate();
+        try {
+            selected.setJudul(tfJudul.getText());
+            selected.setPenulis(tfPenulis.getText());
+            selected.setHarga(Double.parseDouble(tfHarga.getText()));
+            selected.setStok(Integer.parseInt(tfStok.getText()));
+            bukuService.updateBuku(selected);
             clearBuku();
             loadBuku();
             loadPenjualan();
@@ -239,11 +201,8 @@ public class MainController {
     private void deleteBuku() {
         Buku selected = tableBuku.getSelectionModel().getSelectedItem();
         if (selected == null) return;
-        String sql = "DELETE FROM Buku WHERE buku_id=?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, selected.getBukuId());
-            ps.executeUpdate();
+        try {
+            bukuService.deleteBuku(selected.getBukuId());
             clearBuku();
             loadBuku();
             loadPenjualan();
@@ -256,27 +215,9 @@ public class MainController {
         tfJudul.clear(); tfPenulis.clear(); tfHarga.clear(); tfStok.clear();
     }
 
-    // ==================== CRUD PENJUALAN ====================
     private void loadPenjualan() {
-        listPenjualan.clear();
-        String sql = "SELECT pj.*, p.nama, b.judul FROM Penjualan pj " +
-                "JOIN Pelanggan p ON pj.pelanggan_id = p.pelanggan_id " +
-                "JOIN Buku b ON pj.buku_id = b.buku_id";
-        try (Connection conn = DatabaseConnection.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            while (rs.next()) {
-                listPenjualan.add(new Penjualan(
-                        rs.getInt("penjualan_id"),
-                        rs.getInt("jumlah"),
-                        rs.getDouble("total_harga"),
-                        rs.getDate("tanggal"),
-                        rs.getInt("pelanggan_id"),
-                        rs.getInt("buku_id"),
-                        rs.getString("nama"),
-                        rs.getString("judul")
-                ));
-            }
+        try {
+            listPenjualan.setAll(penjualanService.getAllPenjualan());
             tablePenjualan.setItems(listPenjualan);
         } catch (SQLException e) {
             showAlert("Error Load Penjualan", e.getMessage());
@@ -288,19 +229,8 @@ public class MainController {
         Pelanggan p = cbPelanggan.getValue();
         Buku b = cbBuku.getValue();
         if (p == null || b == null || dpTanggal.getValue() == null) return;
-
-        int jumlah = Integer.parseInt(tfJumlah.getText());
-        double totalHarga = jumlah * b.getHarga(); // Hitung total harga otomatis
-
-        String sql = "INSERT INTO Penjualan (jumlah, total_harga, tanggal, pelanggan_id, buku_id) VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, jumlah);
-            ps.setDouble(2, totalHarga);
-            ps.setDate(3, Date.valueOf(dpTanggal.getValue()));
-            ps.setInt(4, p.getPelangganId());
-            ps.setInt(5, b.getBukuId());
-            ps.executeUpdate();
+        try {
+            penjualanService.addPenjualan(p, b, Integer.parseInt(tfJumlah.getText()), dpTanggal.getValue());
             clearPenjualan();
             loadPenjualan();
         } catch (Exception e) {
@@ -314,20 +244,9 @@ public class MainController {
         Pelanggan p = cbPelanggan.getValue();
         Buku b = cbBuku.getValue();
         if (selected == null || p == null || b == null || dpTanggal.getValue() == null) return;
-
-        int jumlah = Integer.parseInt(tfJumlah.getText());
-        double totalHarga = jumlah * b.getHarga();
-
-        String sql = "UPDATE Penjualan SET jumlah=?, total_harga=?, tanggal=?, pelanggan_id=?, buku_id=? WHERE penjualan_id=?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, jumlah);
-            ps.setDouble(2, totalHarga);
-            ps.setDate(3, Date.valueOf(dpTanggal.getValue()));
-            ps.setInt(4, p.getPelangganId());
-            ps.setInt(5, b.getBukuId());
-            ps.setInt(6, selected.getPenjualanId());
-            ps.executeUpdate();
+        try {
+            penjualanService.updatePenjualan(selected.getPenjualanId(), p, b,
+                    Integer.parseInt(tfJumlah.getText()), dpTanggal.getValue());
             clearPenjualan();
             loadPenjualan();
         } catch (Exception e) {
@@ -339,11 +258,8 @@ public class MainController {
     private void deletePenjualan() {
         Penjualan selected = tablePenjualan.getSelectionModel().getSelectedItem();
         if (selected == null) return;
-        String sql = "DELETE FROM Penjualan WHERE penjualan_id=?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, selected.getPenjualanId());
-            ps.executeUpdate();
+        try {
+            penjualanService.deletePenjualan(selected.getPenjualanId());
             clearPenjualan();
             loadPenjualan();
         } catch (SQLException e) {
